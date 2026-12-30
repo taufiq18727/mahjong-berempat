@@ -532,18 +532,18 @@ function schedule(){
 }
 
 /* ---- sambungan online ----
-   Tanpa server sendiri: semua HP di meja yang sama terhubung ke dua relai MQTT publik.
+   Tanpa server sendiri: semua HP di meja yang sama terhubung ke tiga relai MQTT publik (satu lewat port 443 untuk jaringan yang ketat).
    Topik dan isi pesan disamarkan dengan kode meja. HP tuan rumah menjalankan permainan. */
-const RELAYS=window.MJ_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const RELAYS=window.MJ_RELAYS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt',{u:'wss://public.cloud.shiftr.io:443/mqtt',protocolVersion:4,username:'public',password:'public'}];
 const Net=(()=>{
   let cs=[],top='',key=0,H=null;const live=()=>cs.filter(c=>c.connected).length;
   const hash=(x,h=2166136261)=>{for(const c of x)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822519)>>>0;return(h^h>>>13)>>>0};
   const mix=b=>{let k=key||1;return b.map(x=>{k^=k<<13;k^=k>>>17;k^=k<<5;return x^(k&255)})};
   const enc=t=>{let o='';mix(new TextEncoder().encode(t)).forEach(b=>o+=String.fromCharCode(b));return btoa(o)},dec=x=>new TextDecoder('utf-8',{fatal:true}).decode(mix(Uint8Array.from(atob(x),c=>c.charCodeAt(0))));
-  const pub=(t,x)=>{for(const c of cs)c.publish(top+t,x===''?'':enc(x),{qos:1,retain:true,properties:{messageExpiryInterval:172800}},()=>{})};
+  const pub=(t,x)=>{for(const c of cs)c.publish(top+t,x===''?'':enc(x),{qos:1,retain:true,...(c.v5?{properties:{messageExpiryInterval:172800}}:{})},()=>{})};
   return{live,
     open(code,h){this.close();H=h;top='mjb4/'+hash(code).toString(36)+hash(code+'#').toString(36)+'/';key=hash('k'+code);
-      cs=RELAYS.map(u=>{const c=mqtt.connect(u,{protocolVersion:5,clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:12000,clientId:'mj'+E.rnd(1e9).toString(36)+E.rnd(1e9).toString(36)});
+      cs=RELAYS.map(q=>{const{u,...o}=typeof q==='string'?{u:q}:q,c=mqtt.connect(u,{protocolVersion:5,clean:true,keepalive:25,reconnectPeriod:2500,connectTimeout:12000,clientId:'mj'+E.rnd(1e9).toString(36)+E.rnd(1e9).toString(36),...o});c.v5=!o.protocolVersion;
         c.on('connect',()=>{c.subscribe([top+'s',top+'a/+'],{qos:1},()=>{});h.link(live(),c)});
         c.on('close',()=>H===h&&h.link(live()));c.on('error',()=>{});
         c.on('message',(t,p)=>{if(H!==h)return;const st=t===top+'s';if(!p.length){if(st)h.closed();return}let x;try{x=dec(p.toString())}catch{return}st?h.state(x):h.act(x)});
@@ -616,7 +616,9 @@ function begin(){let b=0;S.players=S.players.map(p=>p||{name:BOTS[b++],bot:true,
 function startLocal(m,names){mode=m;host=true;code=null;view=0;shown=null;S=E.create(names.map(n=>n?{name:n}:null),opts());begin()}
 
 /* ---- tampilan ---- */
+let lobKey='';
 function lobby(slow){
+  const lk=code+!S;if(lk!==lobKey){lobKey=lk;$('home').scrollTop=0}
   const w=$('wait');
   const dot=`<p class="note"><i id="net" class="dot${Net.live()?' ok':''}"></i>${Net.live()?'Tersambung':'Menyambung…'}</p>`;
   if(!S){w.innerHTML=`<h2>Meja ${esc(code)}</h2>${dot}<p style="margin:12px 0">${slow==='slow'?(Net.live()?'Meja ini tidak ditemukan. Periksa kodenya, dan pastikan tuan rumah sudah membuka mejanya.':'Belum bisa menyambung. Periksa internetmu, atau coba pindah antara Wi-Fi dan data seluler.'):'Mencari meja…'}</p><div class="row"><button class="go" data-do="again">Coba lagi</button><button data-do="out">Kembali</button></div>`;return}
