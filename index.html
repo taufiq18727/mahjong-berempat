@@ -37,7 +37,7 @@ header b{font:400 17px Caprasimo,Georgia,serif;margin-right:auto;white-space:now
 header button{min-height:36px;padding:0 10px;background:none;font-size:14px;font-weight:600;border-radius:8px;white-space:nowrap;flex:none}
 header svg{display:block}header .off,header .mute .on{display:none}header .mute .off{display:inline}
 </style>
-<header><b id="ttl">Mahjong Berempat</b><button id="bRules">Aturan</button><button id="bMus" aria-label="Musik"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V4l9-2v11"/><ellipse cx="4.800" cy="15.200" rx="2.300" ry="2" fill="currentColor"/><ellipse cx="13.800" cy="13.200" rx="2.300" ry="2" fill="currentColor"/><path class="off" d="M2 2l16 16"/></svg></button><button id="bSnd" aria-label="Efek suara"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z" fill="currentColor"/><path class="on" d="M13 7.5q2 2.500 0 5M15.500 5q4 5 0 10"/><path class="off" d="M13.500 8l4 4M17.500 8l-4 4"/></svg></button><button id="bOut" hidden>Keluar</button></header>
+<header><b id="ttl">Mahjong Berempat</b><button id="bRules">Aturan</button><button id="bMus" aria-label="Musik"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15V4l9-2v11"/><ellipse cx="4.800" cy="15.200" rx="2.300" ry="2" fill="currentColor"/><ellipse cx="13.800" cy="13.200" rx="2.300" ry="2" fill="currentColor"/><path class="off" d="M2 2l16 16"/></svg></button><button id="bSnd" aria-label="Pengaturan suara"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8v4h3l4 3.5v-11L6 8z" fill="currentColor"/><path class="on" d="M13 7.5q2 2.500 0 5M15.500 5q4 5 0 10"/><path class="off" d="M13.500 8l4 4M17.500 8l-4 4"/></svg></button><button id="bOut" hidden>Keluar</button></header>
 
 <style>
 #home{flex:1;overflow-y:auto}
@@ -158,7 +158,7 @@ dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#2b0
 .fanl{width:100%;border-collapse:collapse;font-size:15px}.fanl td{padding:6px 0;border-top:1px solid #e3cc9c;vertical-align:top}.fanl td:last-child{text-align:right;font-weight:800;white-space:nowrap;padding-left:10px}
 .winhand{display:flex;flex-wrap:wrap;gap:4px 8px;--w:32px;margin:12px 0}.winhand span{display:flex;gap:2px}.winhand .wt{outline:3px solid var(--felt)}
 #db .go,#db .alt{width:100%;margin-top:14px}#db .alt{background:#efdcb6;color:var(--ink)}
-.says{display:grid;grid-template-columns:1fr 1fr;gap:8px}.says button{background:#efdcb6;color:var(--ink)}
+.says{display:grid;grid-template-columns:1fr 1fr;gap:8px}.says button{background:#efdcb6;color:var(--ink)}.says .go{background:var(--jade);color:var(--ivory)}.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.tri button{padding:8px 4px}#db .sr button{margin:0;width:auto}
 #cur{position:fixed;inset:44px 0 0;background:var(--jade);z-index:20;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:24px;--w:74px}
 #cur h2{font-size:36px}#cur button{background:var(--sun);color:var(--ink);font-size:18px;padding:12px 26px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:54px;z-index:40;background:var(--ivory);color:var(--ink);font-weight:600;font-size:15px;padding:10px 16px;border-radius:12px;max-width:min(92vw,460px);width:max-content;box-shadow:0 6px 20px #2b050b88}
@@ -577,7 +577,14 @@ const Snd=(()=>{
   const drum=(t,v=.5)=>{osc(150,t,.28,v,'sine',sfx,46);noise(t,.05,v*.25,900,'lowpass',sfx)};
   const run=(t,a,g,v)=>a.forEach((m,i)=>pluck(m,t+i*g,v,sfx));
   const FX={
-    clack:t=>{osc(1500,t,.05,.16,'triangle',sfx,800);osc(700,t+.012,.07,.05,'square',sfx,380);noise(t,.02,.12,5000,'bandpass',sfx)},
+    clack:t=>{osc(1500,t,.05,.34,'triangle',sfx,800);osc(700,t+.012,.07,.1,'square',sfx,380);noise(t,.02,.26,5000,'bandpass',sfx)},
+    wan:t=>{drum(t+.02,.34);pluck(62,t+.03,.3,sfx)},
+    koin:t=>{[2093,3136,4410].forEach((f,i)=>osc(f,t+.02+i*.012,.42-i*.08,.2-i*.045,'sine',sfx));osc(2637,t+.1,.36,.13,'sine',sfx)},
+    bambu:t=>{osc(1240,t+.02,.07,.38,'triangle',sfx,900);osc(960,t+.1,.09,.38,'triangle',sfx,700);noise(t+.02,.03,.12,2600,'bandpass',sfx)},
+    angin:t=>{const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=nbuf();n.loop=true;f.type='bandpass';f.Q.value=3.5;f.frequency.setValueAtTime(380,t);f.frequency.exponentialRampToValueAtTime(1700,t+.3);f.frequency.exponentialRampToValueAtTime(420,t+.75);
+      g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.95,t+.28);g.gain.linearRampToValueAtTime(.0001,t+.78);n.connect(f).connect(g).connect(sfx);n.start(t);n.stop(t+.8)},
+    naga:t=>{gong(t+.02,.15,174);pluck(67,t+.05,.22,sfx);pluck(74,t+.12,.24,sfx)},
+    bunga:t=>run(t,[86,91,95,98],.07,.17),
     ping:t=>{pluck(86,t,.22,sfx);pluck(91,t+.09,.24,sfx)},
     chow:t=>run(t,[74,76,79,81],.055,.32),
     pong:t=>{drum(t);drum(t+.13,.6);run(t+.02,[79,79,86],.06,.3)},
@@ -592,6 +599,25 @@ const Snd=(()=>{
   return{on,music,duck,fx:n=>play(FX[n]),get ctx(){return ac},SONGS,build};
 })();
 const clack=()=>Snd.fx('clack'),ping=()=>Snd.fx('ping');
+/* Pemanggil: menyebut nama batu dan aksi dengan suara bawaan HP (tanpa file audio). Tiap kursi punya tinggi nada sendiri. */
+const Call=(()=>{
+  const sy=window.speechSynthesis,ANG=['Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan'];
+  const KATA={id:{pong:'Pong!',chow:'Cau!',kong:'Kong!',hu:'Hu!',zimo:'Hu! Ambil sendiri!',seri:'Seri',start:'Mulai',ready:'Siap menang',bunga:'Bunga',halo:'Mahjong!'},
+    zh:{pong:'碰!',chow:'吃!',kong:'杠!',hu:'胡了!',zimo:'自摸!',seri:'流局',start:'开局',ready:'听牌',bunga:'花',halo:'麻将!'}};
+  const tile=(t,l)=>l==='zh'?(t===18?'幺鸡':t<27?'一二三四五六七八九'[t%9]+'万筒条'[t/9|0]:['东风','南风','西风','北风','红中','发财','白板'][t-27])
+    :t<27?ANG[t%9]+' '+['wan','koin','bambu'][t/9|0]:t<31?'Angin '+E.WIND[t-27].toLowerCase():'Naga '+E.DRAG[t-31].toLowerCase();
+  const lang=()=>store.call===undefined?'id':store.call,PITCH=[1.05,1.4,.75,1.2];
+  const voice=l=>{const v=sy?sy.getVoices():[],m=v.filter(x=>l==='zh'?/^(zh|cmn)/i.test(x.lang)&&!/HK|yue/i.test(x.lang):/^(id|in)([-_]|$)/i.test(x.lang));return{v:m.find(x=>x.localService)||m[0]||null,ada:!v.length||m.length>0}};
+  let kuat=0;
+  const ucap=(k,seat=0,p=1)=>{ // p: 0 pelengkap, 1 nama batu, 2 aksi penting yang tidak boleh terpotong
+    const l=lang();if(!l||!sy||document.hidden)return;
+    const sibuk=sy.speaking||sy.pending;if(sibuk&&(p===0||kuat>p))return;
+    const go=()=>{const u=new SpeechSynthesisUtterance(typeof k==='number'?tile(k,l):KATA[l][k]);u.lang=l==='zh'?'zh-CN':'id-ID';const v=voice(l).v;if(v)u.voice=v;u.rate=p>1?1.05:1.2;u.pitch=PITCH[seat&3];u.volume=1;kuat=p;u.onend=u.onerror=()=>{kuat=0};sy.speak(u)};
+    try{if(sibuk){sy.cancel();setTimeout(go,50)}else go();if(p>1)Snd.duck(.9)}catch{}};
+  if(sy)sy.getVoices();
+  return{ucap,voice,lang,bisa:!!sy};
+})();
+const jenis=t=>t<9?'wan':t<18?'koin':t<27?'bambu':t<31?'angin':'naga';
 
 /* ---- gambar efek ---- */
 const Art=(()=>{
@@ -628,8 +654,8 @@ const rain=(n,mix)=>Array.from({length:n},(_,i)=>`<i class="dr" style="left:${(i
 const kembang=n=>Array.from({length:n},(_,i)=>`<i class="kb" style="left:${[16,82,50,28,72][i]}%;top:${[24,18,9,46,42][i]}%;--l:${(i*.38).toFixed(2)}s;--c:${['#ffd23f','#ff8fa3','#9fe8c8','#ffb14a','#fff'][i]}">${Array.from({length:10},(_,j)=>`<u style="--a:${j*36}deg"></u>`).join('')}</i>`).join('');
 function finale(then){
   const r=S.res,w=r.win,big=r.fan>=7,me=mode!=='pass'&&w===view,kena=mode!=='pass'&&w>=0&&!r.self&&r.from===view;Snd.duck(3.4);
-  if(w<0){Snd.fx('draw');return fxShow(`<div class="art">${Art.teh}<h2>Seri</h2><p>Batu habis. Minum teh dulu.</p></div>`,'full calm',2600,then)}
-  Snd.fx('win');if(kena)Snd.fx('boom');
+  if(w<0){Snd.fx('draw');Call.ucap('seri',0,2);return fxShow(`<div class="art">${Art.teh}<h2>Seri</h2><p>Batu habis. Minum teh dulu.</p></div>`,'full calm',2600,then)}
+  Snd.fx('win');Call.ucap(r.self?'zimo':'hu',w,2);if(kena)Snd.fx('boom');
   const nm=esc(pl(w)),judul=me?(big?'Menang besar!':'Kamu menang!'):kena?'Kena petasan!':nm+' menang!';
   const ket=kena?`Buanganmu dipakai ${nm} untuk menang`:r.self?'Ambil sendiri, '+(r.fan|0)+' fan':(r.fan|0)+' fan';
   fxShow(`<div class="rays"></div>${kena?'':`<div class="lt l">${Art.lantern('福')}</div><div class="lt r">${Art.lantern('福')}</div>`}${big&&!kena?kembang(5):''}<div class="art">${kena?Art.petasan:Art.lion(big)}<h2>${judul}</h2><p>${ket}</p></div>${kena?'':rain(me||mode==='pass'?26:12,me)}`,'full'+(kena?' kena':big?' big':''),big?4600:3600,then);
@@ -639,8 +665,8 @@ let evSeen='';
 function events(){ // dipanggil tiap papan digambar; hanya kejadian baru yang ditampilkan
   const e=S.ev,k=S.g+':'+S.n+':'+(e?e[0]:'-');if(k===evSeen)return;const first=!evSeen||!evSeen.startsWith(S.g+':');evSeen=k;
   if(!e||S.phase==='end'||first&&e[1]!=='start')return;
-  const[,t,s,x]=e;if(t==='start'){Snd.fx('start');return fxShow(`<div class="pop at9"><b>開局</b><span>Ronde ${S.n|0}</span></div>`,'small',1500)}
-  if(!CHAR[t])return;Snd.fx(t);pop(CHAR[t],LBL[t]+', '+(s===view&&mode!=='pass'?'kamu':esc(pl(s))),t==='chow'?[x,x+1,x+2]:Array(t==='kong'?4:3).fill(x),mode==='pass'?9:(s-view+4)%4);
+  const[,t,s,x]=e;if(t==='start'){Snd.fx('start');Call.ucap('start',0,1);return fxShow(`<div class="pop at9"><b>開局</b><span>Ronde ${S.n|0}</span></div>`,'small',1500)}
+  if(!CHAR[t])return;Snd.fx(t);Call.ucap(t,s,2);pop(CHAR[t],LBL[t]+', '+(s===view&&mode!=='pass'?'kamu':esc(pl(s))),t==='chow'?[x,x+1,x+2]:Array(t==='kong'?4:3).fill(x),mode==='pass'?9:(s-view+4)%4);
 }
 
 /* Layar tetap menyala selama di meja, supaya HP tuan rumah tidak terkunci */
@@ -829,12 +855,15 @@ function curtain(){
   $('cur').innerHTML=`<div>${back}</div><h2>${esc(S.players[view].name)}</h2><p>${S.phase==='claim'?'Ada batu yang bisa kamu klaim.':'Sekarang giliranmu.'}<br>Pemain lain jangan mengintip.</p><button data-do="peek">Buka batuku</button>`;
 }
 const pl=s=>S.players[s].name,drawn={},put=(i,h)=>{if(drawn[i]!==h)$(i).innerHTML=drawn[i]=h};
-let masuk=false,buang='',siap='',klaimT=0;const wide=matchMedia('(min-width:900px)');
+let masuk=false,buang='',bungaK='',siap='',klaimT=0;const wide=matchMedia('(min-width:900px)');
 function board(){
   const O=E.options(S,view),A=E.analyze(S,view,sel),nw=animStep!==S.step,on=s=>S.phase==='discard'?S.turn===s:S.phase==='claim'&&S.last.from===s;
-  const fst=animStep<0,bk=S.n+':'+S.pools.flat().length;
-  if(nw&&masuk){if(bk!==buang&&S.last&&S.phase!=='end'&&S.pools.flat().length)clack();if(O&&mode!=='pass')ping()}
-  buang=bk;if(nw&&S.phase==='claim')klaimT=Date.now();awake();
+  const fst=animStep<0,L0=S.last,P0=L0?S.pools[L0.from]:[],bk=L0?[S.n,L0.from,P0.length,L0.t].join(':'):'',bg=S.n+':'+S.flowers.flat().length;
+  if(nw&&masuk){
+    if(bk!==buang&&!fst&&L0&&!S.rob&&S.phase!=='end'&&P0[P0.length-1]===L0.t&&!(S.phase==='discard'&&S.drawn==null)){clack();Snd.fx(jenis(L0.t));Call.ucap(L0.t,L0.from,1)}
+    if(!fst&&bg!==bungaK&&bungaK.startsWith(S.n+':')){Snd.fx('bunga');Call.ucap('bunga',S.turn,0)}
+    if(O&&mode!=='pass')ping()}
+  buang=bk;bungaK=bg;if(nw&&S.phase==='claim')klaimT=Date.now();awake();
   put('plates',[3,2,1].map(k=>{const s=(view+k)%4,y=S.says[s];
     return`<button class="plate ${on(s)?'on':''}" data-seat="${s}"><span class="nm">${esc(pl(s))}</span><span class="sub">${E.WIND[E.seatWind(S,s)]}, ${S.score[s]|0}</span><span class="sub">${S.hands[s].length} batu</span><span class="mini">${S.melds[s].map(meld).join('')}${S.flowers[s].length?`<span>${S.flowers[s].map(t=>T(t)).join('')}</span>`:''}</span>${y&&Date.now()-y[1]<9000?`<span class="bub">${esc(y[0])}</span>`:''}</button>`}).join(''));
   const pool=(k,c)=>{const s=(view+k)%4,p=S.pools[s],l=S.last&&S.last.from===s&&!S.rob&&S.phase!=='end';return`<div class="pool ${c}">${p.map((t,i)=>T(t,l&&i===p.length-1?'last fresh':'')).join('')}</div>`};
@@ -872,7 +901,7 @@ function board(){
   if(!masuk)return;
   if(S.phase!=='end'&&!$('fx').hidden&&$('fx').className.startsWith('full')){fxDone=null;fxOff()}
   events();
-  const sk=S.g+':'+S.n;if(C.cls==='ready'&&!A.full&&siap!==sk&&mode!=='pass'){siap=sk;Snd.fx('ready');if($('fx').hidden)pop('聽','Siap menang!',C.ic.slice(0,4),0)}
+  const sk=S.g+':'+S.n;if(C.cls==='ready'&&!A.full&&siap!==sk&&mode!=='pass'){siap=sk;Snd.fx('ready');Call.ucap('ready',view,1);if($('fx').hidden)pop('聽','Siap menang!',C.ic.slice(0,4),0)}
   if(S.phase==='end'){
     if(openFor!==S.g+S.step){openFor=S.g+S.step;const buka=()=>{if(S&&S.phase==='end')result()};if($('dlg').open)$('dlg').close();fst?buka():finale(buka)}
     else if(dkind==='res'&&$('dlg').open)result();
@@ -936,6 +965,9 @@ const DO={
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if(d.do)DO[d.do]();
+  else if(d.sw){store[d.sw]=!store[d.sw];keep();mus();snd();Snd.on();if(d.sw==='nomus')Snd.music();else clack();suara()}
+  else if(d.call!=null){store.call=d.call;keep();snd();suara();Call.ucap('pong',0,1)}
+  else if(d.tes){const n=+d.tes;Snd.on();if(n>=0){clack();Snd.fx(jenis(n));Call.ucap(n,0,1)}else{Snd.fx(d.tes==='hu'?'win':d.tes);Call.ucap(d.tes,0,1)}}
   else if(d.a){const a=JSON.parse(d.a);if(!host)b.disabled=true;doAct(a)}
   else if(d.say){const x=SAY[d.say];$('dlg').close();if(host){S.says[view]=[x,Date.now()];changed()}else send({k:'say',x});toast('Terkirim: '+x)}
   else if(d.bot){$('dlg').close();S.players[d.bot].bot=true;changed()}
@@ -949,13 +981,19 @@ document.addEventListener('click',e=>{
 $('bar').onclick=()=>{if(!S)return;sheet('Jalan menang',coach(E.analyze(S,view,sel&&sel.t)).full,'coach')};
 $('dx').onclick=()=>$('dlg').close();$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});$('dlg').addEventListener('close',()=>dkind=null);
 $('bRules').onclick=rules;
-const snd=()=>{$('bSnd').classList.toggle('mute',!!store.mute);$('bSnd').setAttribute('aria-pressed',String(!store.mute))};$('bSnd').onclick=()=>{store.mute=!store.mute;keep();snd();Snd.on();clack()};snd();
+const snd=()=>$('bSnd').classList.toggle('mute',!!store.mute&&!Call.lang());
+const suara=()=>{const l=Call.lang(),v=l&&Call.bisa?Call.voice(l).ada:true,b=(k,x,t)=>`<button class="${l===x?'go':''}" data-call="${x}" aria-pressed="${l===x}">${t}</button>`;
+  sheet('Suara',`<div class="says sr"><button data-sw="nomus" class="${store.nomus?'':'go'}" aria-pressed="${!store.nomus}">Musik: ${store.nomus?'mati':'nyala'}</button><button data-sw="mute" class="${store.mute?'':'go'}" aria-pressed="${!store.mute}">Efek: ${store.mute?'mati':'nyala'}</button></div>
+  <h3>Pemanggil batu dan aksi</h3><div class="says sr tri">${b(0,'id','Indonesia')}${b(0,'zh','Mandarin')}${b(0,'','Mati')}</div>
+  <p style="margin-top:12px">${!Call.bisa?'Browser ini tidak mendukung suara pemanggil. Bunyi khas tiap batu tetap jalan. Coba buka lewat Chrome atau Safari.':!l?'Nama batu tidak disebut. Bunyi khas tiap batu tetap jalan.':v?'Menyebut nama batu yang dibuang, Pong, Chow, Kong, dan Hu.':'HP ini belum punya suara '+(l==='zh'?'Mandarin':'Indonesia')+', jadi pengucapannya bisa aneh. Tambahkan lewat pengaturan Text-to-speech di HP.'}</p>
+  <h3>Coba dengarkan</h3><div class="says sr tri">${[['Wan',2],['Koin',13],['Bambu',22],['Angin timur',27],['Angin barat',29],['Naga merah',31]].map(([n,t])=>`<button data-tes="${t}">${n}</button>`).join('')}<button data-tes="pong">Pong</button><button data-tes="kong">Kong</button><button data-tes="hu">Hu</button></div>`,'snd')};
+$('bSnd').onclick=suara;snd();
 const mus=()=>{$('bMus').classList.toggle('mute',!!store.nomus);$('bMus').setAttribute('aria-pressed',String(!store.nomus))};$('bMus').onclick=()=>{store.nomus=!store.nomus;keep();mus();Snd.music();toast(store.nomus?'Musik dimatikan':'Musik dinyalakan')};mus();
 $('fx').onclick=()=>{if($('fx').className.startsWith('full'))fxOff()};
 /* layar pembuka: ketukan "Masuk" juga membuka izin suara dari browser */
 $('spa').innerHTML=`<div class="lt l">${Art.lantern('福')}</div><div class="lt r">${Art.lantern('福')}</div>${Art.lion()}`;
 const latar=v=>document.querySelectorAll('header,main').forEach(e=>e.inert=v);latar(true);
-$('masuk').onclick=()=>{if(masuk)return;masuk=true;latar(false);Snd.on();Snd.music();Snd.fx('start');$('splash').classList.add('out');setTimeout(()=>$('splash').remove(),360);
+$('masuk').onclick=()=>{if(masuk)return;masuk=true;latar(false);Snd.on();Snd.music();Snd.fx('start');Call.ucap('halo',0,1);$('splash').classList.add('out');setTimeout(()=>$('splash').remove(),360);
   if(S)render();else if(inv&&!code){toast(store.name?'Tekan Gabung untuk masuk ke meja '+inv.toUpperCase():'Isi namamu, lalu tekan Gabung');if(!store.name)$('nick').focus()}};
 $('bOut').onclick=()=>sheet('Keluar dari meja?',`<p>${mode==='online'?(host?'Kamu tuan rumah, jadi meja akan ditutup untuk semua orang.':'Tempatmu akan diisi bot. Kamu bisa bergabung lagi dengan kode '+code+'.'):'Permainan ini tidak disimpan.'}</p><button class="go" data-do="quit">Ya, keluar</button>`,'quit');
 $('mOnline').onclick=newOnline;$('open').onsubmit=e=>{e.preventDefault();join($('kode').value)};
