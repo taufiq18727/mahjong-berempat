@@ -1,7 +1,10 @@
 # Mahjong Berempat
 
-Mahjong gaya Hong Kong untuk empat pemain, langsung di browser dan tanpa akun.
+Made by ucok. Mahjong gaya Hong Kong untuk empat pemain, langsung di browser dan tanpa akun.
 
 Main: https://taufiq18727.github.io/mahjong-berempat/
 
-Mode online memakai relai MQTT publik (EMQX, HiveMQ, dan shiftr.io). Memuat MQTT.js 5.18.1 (lisensi MIT).
+- Satu file `index.html` (sekitar 93 KB), tanpa pustaka luar. Musik, efek suara, dan gambar dibuat oleh kode.
+- Mode online memakai relai MQTT publik (EMQX, HiveMQ, dan shiftr.io).
+- Musik: "Mo Li Hua" (lagu rakyat Tiongkok) dan dua lagu asli untuk game ini.
+- Hanya untuk hiburan. Poin tidak bernilai uang.
